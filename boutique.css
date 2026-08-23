@@ -1,0 +1,104 @@
+/* ==== Page Boutique ==== */
+.shop-body{overflow-x:hidden}
+
+/* ---- Hero ---- */
+.shop-hero{position:relative;height:100vh;display:flex;align-items:center;
+  justify-content:center;text-align:center;padding:0 6%;color:var(--yellow)}
+.shop-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(48px,9vw,116px);line-height:.92}
+.shop-hero-arrow{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);
+  font-size:22px;animation:scrollHintBounce 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.shop-hero-arrow{animation:none}}
+
+/* ---- Configurateur ---- */
+.shop-configurator{position:relative;background:var(--cream);color:var(--red);
+  display:grid;grid-template-columns:1.05fr 1fr;align-items:stretch;min-height:92vh}
+
+.shop-viewer{position:relative;overflow:hidden;background:var(--cream)}
+#shopCanvas{position:absolute;inset:0;z-index:2;touch-action:none;cursor:grab}
+#shopCanvas:active{cursor:grabbing}
+#shopCanvas canvas{display:block}
+.shop-face{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:1;
+  width:min(60%,520px);color:var(--red);opacity:.14;pointer-events:none}
+.shop-face svg{width:100%;height:auto;display:block}
+.shop-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;color:var(--red);
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+  transition:opacity .4s ease}
+.shop-loading.hidden{opacity:0;pointer-events:none}
+
+.flavor-picker{position:absolute;left:0;right:0;bottom:28px;z-index:4;display:flex;justify-content:center;gap:14px}
+.flavor-swatch{width:40px;height:40px;border-radius:50%;border:3px solid var(--cream);cursor:pointer;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),border-color .2s ease}
+.flavor-swatch:hover{transform:scale(1.12)}
+.flavor-swatch.active{border-color:var(--red);transform:scale(1.18)}
+
+.shop-panel{position:relative;padding:80px 7% 60px;display:flex;flex-direction:column;justify-content:center}
+.shop-kicker{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.24em;opacity:.6;margin-bottom:12px}
+.shop-flavor-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(34px,4.4vw,58px);line-height:.95;margin-bottom:16px}
+.shop-flavor-text{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:1.6;opacity:.9;max-width:440px;margin-bottom:26px}
+
+.shop-badges{display:flex;gap:18px;margin-bottom:36px;flex-wrap:wrap;max-width:480px}
+.shop-badges svg{height:104px;width:auto;display:block}
+
+.pack-picker{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px;max-width:440px}
+.pack-option{position:relative;border:2px solid var(--red);border-radius:16px;background:transparent;color:var(--red);
+  padding:16px 18px;text-align:left;cursor:pointer;font-family:inherit;transition:background .2s ease,color .2s ease,transform .15s ease}
+.pack-option:hover{transform:translateY(-2px)}
+.pack-option.active{background:var(--red);color:var(--cream)}
+.pack-size{display:block;font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:16px;margin-bottom:4px}
+.pack-price{display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;opacity:.85}
+.pack-save{position:absolute;top:-10px;right:-10px;background:var(--yellow);color:var(--red);
+  font-family:'Chaloops',sans-serif;font-size:11px;text-transform:uppercase;padding:4px 9px;border-radius:20px;
+  box-shadow:0 2px 0 rgba(120,0,0,.25)}
+
+.qty-row{display:flex;align-items:center;gap:18px;margin-bottom:28px}
+.qty-label{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.08em;opacity:.75}
+.qty-stepper{display:flex;align-items:center;gap:16px}
+.qty-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--red);background:var(--cream);
+  color:var(--red);font-family:'Chaloops',sans-serif;font-size:20px;line-height:1;cursor:pointer;
+  transition:transform .15s ease,background .2s ease,color .2s ease}
+.qty-btn:hover{background:var(--red);color:var(--cream)}
+.qty-btn:active{transform:scale(.9)}
+.qty-value{font-family:'Chaloops',sans-serif;font-size:24px;min-width:28px;text-align:center}
+
+.shop-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;max-width:440px;
+  font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:17px;letter-spacing:.02em;
+  background:var(--red);color:var(--yellow);border:none;border-radius:44px;padding:18px 26px;cursor:pointer;
+  transition:transform .15s ease}
+.shop-cta:hover{transform:translateY(-3px)}
+.shop-cta:active{transform:translateY(2px)}
+.shop-cta.confirmed{background:var(--yellow);color:var(--red)}
+.shop-note{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;opacity:.6;margin-top:16px;max-width:400px}
+
+/* ---- Ingrédients / valeurs nutritionnelles ---- */
+.shop-info{position:relative;background:var(--yellow);color:var(--red);padding:90px 6% 100px;
+  transition:background-color .5s ease,color .5s ease;overflow:hidden}
+.shop-info.bg-red{background:var(--red);color:var(--yellow)}
+.info-eyebrow{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.26em;opacity:.6;margin-bottom:10px;text-align:center}
+.info-h2{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(28px,3.6vw,44px);line-height:1;margin-bottom:48px;text-align:center}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;max-width:980px;margin:0 auto}
+.info-col h3{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:20px;margin-bottom:18px}
+.info-col h3 span{font-family:ui-sans-serif,system-ui,sans-serif;text-transform:none;font-size:12px;opacity:.6;letter-spacing:0}
+.info-ingredients{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:1.8;opacity:.92}
+.info-legal{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;opacity:.6;margin-top:18px;line-height:1.6}
+
+.nutri-table{width:100%;border-collapse:collapse;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px}
+.nutri-table tr{border-bottom:1px solid currentColor;opacity:.9}
+.nutri-table tr:last-child{border-bottom:none}
+.nutri-table td{padding:9px 0}
+.nutri-table td:last-child{text-align:right;font-weight:600}
+.nutri-table tr.nutri-sub td:first-child{padding-left:16px;opacity:.75;font-size:13px}
+
+@media (max-width:900px){
+  .shop-configurator{grid-template-columns:1fr}
+  .shop-viewer{height:64vh}
+  .shop-panel{padding:88px 7% 70px}
+  .info-grid{grid-template-columns:1fr;gap:44px}
+}
+
+@media (max-width:640px){
+  .shop-viewer{height:52vh}
+  .shop-panel{padding:80px 7% 60px}
+  .pack-picker{max-width:100%}
+  .shop-cta{max-width:100%}
+  .shop-badges svg{height:76px}
+}

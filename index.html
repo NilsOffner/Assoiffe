@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Assoiffé, le bar</title>
+<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="chamboule-tout.css?v=2">
+<style>
+  body{background-color:var(--red);color:var(--yellow);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  #hero{position:relative;height:100vh;overflow:hidden;
+    background-image:linear-gradient(rgba(255,221,17,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,221,17,.10) 1px,transparent 1px);
+    background-size:44px 44px}
+  #stage{position:absolute;inset:0}
+  canvas{display:block}
+  /* logo d'en-tête masqué tant que le chargement n'est pas fini (évite le doublon) */
+  .brand{opacity:0;transition:opacity .25s}
+  body.header-on .brand{opacity:1}
+  /* chargement : liquide qui monte (fond rouge) + logo centré */
+  #loader{position:fixed;inset:0;z-index:205;background:var(--red);transition:opacity .5s ease}
+  #liquidWrap{position:absolute;left:0;bottom:0;width:100%;height:0%;transition:height 2.2s cubic-bezier(.25,.1,.25,1)}
+  #liquidBody{position:absolute;inset:0;background:var(--yellow)}
+  #wave{position:absolute;top:-120px;left:0;width:200%;height:130px;animation:waveMove 2.2s linear infinite}
+  #loadLogo{position:fixed;left:50%;top:50%;z-index:210;transform:translate(-50%,-50%) scale(2.8);
+    transition:top .8s cubic-bezier(.6,0,.2,1),transform .8s cubic-bezier(.6,0,.2,1)}
+  #loadLogo svg{height:40px;width:auto;display:block}
+  body.loaded #loader{opacity:0}
+  body.loaded #loadLogo{top:16px;transform:translate(-50%,0) scale(1)}
+  #msg{position:fixed;inset:0;display:none;place-items:center;z-index:215;text-align:center;padding:24px;font-size:12px;line-height:1.7;color:var(--red)}
+  #msg.show{display:grid}
+
+  /* ---- Section concept ---- */
+  .concept-section{position:relative;background:var(--cream);color:var(--red);padding:110px 6% 120px;overflow:hidden}
+  .concept-eyebrow{text-align:center;font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.26em;opacity:.6;margin-bottom:10px}
+  .concept-title{text-align:center;font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(30px,4.4vw,52px);line-height:1;margin-bottom:64px}
+  .concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;max-width:900px;margin:0 auto 74px}
+  .concept-badge{width:auto;display:block;margin-bottom:14px}
+  .concept-grid .concept-card:nth-child(1) .concept-badge{height:61px}
+  .concept-grid .concept-card:nth-child(2) .concept-badge{height:71px}
+  .concept-grid .concept-card:nth-child(3) .concept-badge{height:57px}
+  .concept-grid .concept-card:nth-child(4) .concept-badge{height:39px}
+  .concept-card p{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;opacity:.88}
+  .concept-cta{text-align:center}
+  .concept-cta-text{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(20px,2.6vw,30px);margin-bottom:24px}
+  .concept-cta-btn{display:inline-block;font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:16px;letter-spacing:.02em;
+    background:var(--red);color:var(--yellow);border-radius:40px;padding:16px 42px;text-decoration:none;transition:transform .15s ease}
+  .concept-cta-btn:hover{transform:translateY(-3px)}
+  @media (max-width:760px){
+    .concept-section{padding:80px 7% 90px}
+    .concept-grid{grid-template-columns:1fr;gap:44px;text-align:center;margin-bottom:56px}
+    .concept-badge{margin-left:auto;margin-right:auto}
+  }
+</style>
+</head>
+<body>
+<section id="hero">
+<div id="stage"></div>
+<div class="scroll-hint" id="scrollHint" aria-hidden="true">
+  <span>Viens voir ce qu'on te réserve</span>
+  <span class="scroll-arrow">↓</span>
+</div>
+</section>
+
+<section id="concept" class="concept-section">
+  <p class="concept-eyebrow">Le concept</p>
+  <h2 class="concept-title">Assoiffé, c'est quoi ?</h2>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <img class="concept-badge" src="Ressources section concept/Section Concept-14.svg" alt="Un bar itinérant">
+      <p>Pas d'adresse fixe. On charge, on roule, on s'installe, on replie, et on réapparaît ailleurs. Chaque ville, une nouvelle scène.</p>
+    </div>
+    <div class="concept-card">
+      <img class="concept-badge" src="Ressources section concept/Section Concept-15.svg" alt="Sans alcool">
+      <p>Ici on sert que du SOIF, pas une goutte d'alcool. Des mômes aux plus grands, tout le monde a sa place.</p>
+    </div>
+    <div class="concept-card">
+      <img class="concept-badge" src="Ressources section concept/Section Concept-16.svg" alt="Une expérience">
+      <p>Pas un point de vente, un moment qu'on vient chercher. Un soda, de l'énergie, et la sensation que l'endroit est vivant.</p>
+    </div>
+    <div class="concept-card">
+      <img class="concept-badge" src="Ressources section concept/Section Concept-17.svg" alt="L'équipe">
+      <p>Le bar change de ville, mais l'esprit reste le même partout. C'est l'équipe qui le porte, avec la même énergie à chaque arrêt.</p>
+    </div>
+  </div>
+
+  <div class="concept-cta">
+    <p class="concept-cta-text">Il sera bientôt près de chez toi.</p>
+    <a class="concept-cta-btn" href="reservation.html">Réserve ta place</a>
+  </div>
+</section>
+
+<section id="canettes">
+  <div class="can-stage">
+    <div id="canCanvas"></div>
+    <div class="can-face" id="canFace" aria-hidden="true"></div>
+    <div class="can-copy">
+      <p class="can-kicker">33CL · SANS SUCRES AJOUTÉS</p>
+      <h2 class="can-title" id="canTitle"></h2>
+      <p class="can-text" id="canText"></p>
+      <a class="can-cta" href="boutique.html">
+        <svg class="badge-svg" viewBox="0 0 126 101" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path class="badge-outer" d="M125.935,24.0154c0,1.3374-.394,2.642-1.149,3.766l-14.648,22.0874c-.082.1148-.099.2379-.099.3117,0,.0739.017.197.099.3118l14.648,22.0873c.747,1.1323,1.149,2.4369,1.149,3.7743,0,1.7722-.673,3.4542-1.904,4.7423-1.296,1.362-3.052,2.1087-4.94,2.1087h-36.9286c-.1559,0-.3119.0656-.4186.1805l-13.7703,14.8096c-1.2884,1.3866-3.1184,2.183-5.0141,2.183s-3.7175-.7964-5.0141-2.183l-13.7621-14.8096c-.1067-.1149-.2544-.1805-.4185-.1805H6.8441c-3.7749,0-6.8441-3.0768-6.8441-6.851,0-1.3374.3939-2.642,1.1489-3.7743l14.6566-22.0791c.0821-.1148.0903-.2379.0903-.3118,0-.0738-.0164-.1969-.0985-.3117L1.1489,27.7896c-.755-1.1322-1.1489-2.4368-1.1489-3.7742,0-3.7742,3.0692-6.851,6.8441-6.851h36.9288c.1559,0,.3118-.0656.4185-.1805l13.7621-14.8014c1.2884-1.3866,3.1185-2.1825,5.0059-2.1825s3.7175.7959,5.0141,2.1825l13.7703,14.8014c.1067.1149.2544.1805.4186.1805h36.9286c3.775,0,6.844,3.0768,6.844,6.851Z"/>
+          <path class="badge-gap" d="M62.9676,97.8005c-1.1817,0-2.3142-.5005-3.1184-1.362l-13.7622-14.8097c-.5908-.64-1.4361-1.001-2.306-1.001H6.8523c-2.3552,0-4.2673-1.9199-4.2673-4.2747,0-.8287.2462-1.6409.714-2.3465l14.6566-22.0792c.3447-.5251.5252-1.124.5252-1.7394s-.1805-1.2225-.5252-1.7394L3.2989,26.3613c-.4678-.7056-.714-1.5179-.714-2.3466,0-2.3548,1.9121-4.2747,4.2673-4.2747h36.9287c.8699,0,1.707-.361,2.2978-1.001l13.7704-14.8096c.8042-.8615,1.9449-1.362,3.1184-1.362s2.3142.4923,3.1266,1.362l13.7703,14.8014c.5991.64,1.4362,1.001,2.306,1.001h36.9285c2.356,0,4.268,1.9199,4.268,4.2747,0,.8287-.247,1.641-.714,2.3466l-14.649,22.0873c-.344.5087-.525,1.1159-.525,1.7394s.181,1.2225.525,1.7394l14.649,22.0874c.467.7056.714,1.5178.714,2.3465,0,1.1077-.427,2.1579-1.19,2.962-.805.8451-1.896,1.3045-3.078,1.3045h-36.9285c-.8698,0-1.7069.361-2.306,1.001l-13.7703,14.8097c-.8042.8615-1.9449,1.362-3.1184,1.362l-.0082.0082Z"/>
+          <path class="badge-inner" d="M62.9669,95.2252c-.4677,0-.9191-.1969-1.2309-.5333l-13.7621-14.8097c-1.0751-1.1569-2.6097-1.8296-4.1935-1.8296H6.8517c-.9273,0-1.6905-.7549-1.6905-1.6902,0-.32.0985-.64.2872-.919l14.6566-22.0791c.6237-.9517.9519-2.043.9519-3.167s-.3282-2.2235-.9519-3.1671L5.4484,24.9347c-.1887-.279-.2872-.599-.2872-.9189,0-.9354.755-1.6902,1.6905-1.6902h36.9287c1.5838,0,3.1102-.6646,4.1853-1.8215l13.7703-14.8097c.32-.3446.7632-.5333,1.2309-.5333s.9192.1969,1.231.5415l13.7703,14.8015c1.0833,1.1651,2.6097,1.8297,4.1935,1.8297h36.9283c.928,0,1.691.7548,1.691,1.6902,0,.3199-.099.6317-.287.9189l-14.649,22.0955c-.623.9354-.952,2.0266-.952,3.1671s.329,2.2235.952,3.167l14.649,22.0873c.188.279.287.599.287.919,0,.443-.172.8615-.476,1.1815-.312.3282-.73.5087-1.206.5087h-36.9291c-1.5838,0-3.1102.6646-4.1853,1.8214l-13.7785,14.8179c-.32.3446-.7632.5333-1.231.5333l-.0082-.0164Z"/>
+        </svg>
+        <span>Boutique</span>
+      </a>
+    </div>
+    <div class="can-dots" id="canDots"></div>
+    <div class="can-loading" id="canLoading">Chargement des canettes…</div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-col">
+      <h3>Navigation</h3>
+      <a href="index.html">Le bar</a>
+      <a href="boutique.html">Boutique</a>
+      <a href="reservation.html">Réservation</a>
+    </div>
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <a href="mailto:hello@soif.fr">hello@soif.fr</a>
+      <a href="tel:+33768149882">07 68 14 98 82</a>
+      <span>Strasbourg, France</span>
+    </div>
+    <div class="footer-meta">
+      <p>© 2026 Assoiffé. Tous droits réservés.</p>
+      <p>Un bar itinérant, la boisson SOIF.</p>
+    </div>
+  </div>
+  <div class="footer-logo" aria-hidden="true">
+    <svg viewBox="0 0 265 80" xmlns="http://www.w3.org/2000/svg">
+<path d="M259.071 37.7674C262.025 37.7674 264.423 35.373 264.423 32.4153V25.0241C264.423 22.0696 262.028 19.6719 259.071 19.6719H246.497C249.597 17.1421 252.951 14.4015 252.957 14.3984C254.25 13.3286 255.04 11.7553 255.125 10.0814C255.21 8.40745 254.581 6.76183 253.404 5.56616C253.394 5.55672 249.593 1.75889 249.593 1.75889C248.476 0.63874 246.935 0 245.355 0C243.776 0 242.212 0.648179 241.107 1.76833L230.658 12.2839C228.66 14.2788 228.38 17.3624 229.808 19.6719H170.522V14.4833C170.522 11.5288 168.127 9.13115 165.17 9.13115H157.439C154.484 9.13115 152.087 11.5256 152.087 14.4833V22.2143C152.087 22.5132 152.118 22.8058 152.165 23.0922C147.546 20.3547 142.15 18.8507 136.467 18.8507C130.02 18.8507 123.938 20.7449 118.907 24.2595C113.919 20.7826 107.353 18.8538 100.191 18.8538C94.6944 18.8538 89.6253 20.3138 85.6702 22.9569C81.2745 20.2603 75.8153 18.8538 69.6199 18.8538C63.9184 18.8538 58.5505 20.4585 54.5041 23.3722C53.8622 23.8347 53.2581 24.3256 52.6917 24.8448L45.2314 5.5756C44.4321 3.51464 42.4498 2.15535 40.241 2.15535H30.8078C28.363 2.15535 26.1258 3.6877 25.2511 5.95318L0.403163 69.4999C-0.307946 71.3375 -0.0688123 73.4016 1.04505 75.0283C2.15891 76.6551 3.99961 77.621 5.96618 77.621H12.8539C15.305 77.621 17.5359 76.0918 18.42 73.8075L28.5612 47.896H42.0062C42.0062 47.896 44.5265 54.0065 45.439 58.9056C47.7863 71.4854 57.1 79.0967 71.3221 79.0967C77.0047 79.0967 82.1807 77.6431 86.1736 75.0063C89.7009 77.2435 94.773 79.0967 101.89 79.0967C108.621 79.0967 114.527 77.0893 118.683 73.5432C123.746 77.1553 129.885 79.0967 136.461 79.0967C142.241 79.0967 147.722 77.5455 152.392 74.72C152.656 75.4625 153.084 76.1422 153.65 76.7117C154.654 77.7154 156.016 78.2786 157.436 78.2786H165.167C165.906 78.2786 166.611 78.1276 167.249 77.857C167.891 78.1276 168.596 78.2786 169.336 78.2786H177.067C180.021 78.2786 182.419 75.8842 182.419 72.9265V57.8862H193.208V72.9265C193.208 75.881 195.603 78.2786 198.56 78.2786H206.291C209.246 78.2786 211.643 75.8842 211.643 72.9265V57.8862H222.445V72.0517C222.445 75.4846 225.24 78.2786 228.672 78.2786H259.071C262.025 78.2786 264.423 75.8842 264.423 72.9265V65.5353C264.423 62.5808 262.028 60.1831 259.071 60.1831H240.884V57.5432H257.359C260.314 57.5432 262.711 55.1487 262.711 52.191V45.4386C262.711 42.1348 260.024 39.4477 256.723 39.4477H240.884V37.7674H259.071Z" fill="#FFDD11"/>
+<path d="M157.433 25.0241V35.4516C153.087 28.5923 145.451 24.2029 136.461 24.2029C129.476 24.2029 123.29 26.8491 118.838 31.2479C114.967 27.0536 108.325 24.206 100.182 24.206C94.5119 24.206 89.1314 26.1128 85.8528 29.8162C82.2909 26.418 76.7877 24.206 69.6105 24.206C60.665 24.206 52.4401 28.9604 52.0436 38.0255L40.2317 7.50755H30.7984C30.5436 7.50755 30.317 7.66487 30.2258 7.90086L5.3936 71.4319C5.23627 71.8346 5.53519 72.2688 5.96626 72.2688H12.8539C13.1088 72.2688 13.3385 72.1115 13.4298 71.8724L24.7509 42.9434C24.8421 42.7043 25.0718 42.547 25.3267 42.547H45.7034L50.5616 55.4099H58.774L55.5771 47.1535C58.582 49.7902 63.2452 51.1527 68.5848 52.3326C77.4799 54.3149 81.3784 55.0701 81.3784 59.5161C81.3784 63.9621 77.6844 66.495 71.253 66.495C63.6573 66.495 59.9634 63.6222 58.5254 58.0781H50.7252C52.0247 66.3597 57.9087 73.7477 71.3222 73.7477C76.8097 73.7477 82.6119 72.058 86.0604 68.0777C89.3706 71.4916 94.4805 73.7477 101.89 73.7477C108.275 73.7477 115.071 71.4602 118.114 65.9507C122.607 70.7963 129.089 73.7477 136.461 73.7477C145.451 73.7477 153.087 69.3583 157.433 62.4989V72.9296H165.163V25.0241H157.433ZM42.8999 35.2219H27.7086L35.3042 15.1032L42.8999 35.2219ZM136.461 31.594C143.61 31.594 149.475 35.653 152.039 41.817C150.611 42.7484 149.176 43.6608 147.59 44.3499C146.407 44.8376 145.532 45.1366 144.079 45.3474C141.48 45.684 138.84 45.6368 136.241 45.3253C134.532 45.0673 132.836 44.6866 131.222 44.0699C130.391 43.686 129.589 43.2392 128.815 42.7547C128.312 42.4369 127.824 42.097 127.343 41.7509C127.059 41.5244 126.786 41.2884 126.518 41.0493C126.081 40.6591 125.659 40.25 125.256 39.8221C125.055 39.6113 124.86 39.391 124.668 39.1708C124.583 39.0732 124.498 38.9726 124.416 38.875C124.385 38.8373 124.328 38.7649 124.275 38.6988C124.202 38.5981 124.127 38.4974 124.058 38.3967C123.85 38.101 123.652 37.7989 123.463 37.4937C126.55 33.828 131.166 31.594 136.464 31.594H136.461ZM148.456 43.9849C148.229 44.0793 148.018 44.1706 147.817 44.2555L148.456 43.9849ZM100.248 31.4587C106.368 31.4587 112.551 33.8123 114.316 37.4591C112.755 40.5395 111.815 44.0258 111.648 47.7765C108.8 46.5839 105.238 45.6652 101 44.7338C93.0614 43.0221 90.3239 41.9271 90.3239 38.5069C90.3239 34.3315 94.0683 31.4587 100.245 31.4587H100.248ZM101.821 66.4919C94.4931 66.4919 90.7235 63.7481 89.1849 58.5784C89.1818 58.5658 89.1723 58.5501 89.1692 58.5375C87.0233 50.0829 82.2595 47.3391 70.4318 44.7338C62.4931 43.0221 59.7557 41.9271 59.7557 38.5069C59.7557 34.3315 63.2452 31.4587 69.6797 31.4587C75.7619 31.4587 80.6768 33.7808 82.3507 37.393C82.5143 37.7454 82.593 38.1293 82.593 38.5163V38.7114C82.593 47.6758 89.8488 50.2748 99.153 52.3295C108.048 54.3149 111.95 55.0669 111.95 59.5129C111.95 63.9589 108.253 66.4919 101.821 66.4919ZM136.461 66.3534C126.745 66.3534 119.423 58.9623 119.423 48.9721C119.423 47.5908 119.568 46.2599 119.838 44.9918C120.666 45.8634 121.556 46.6752 122.494 47.4083C125.058 49.4064 127.852 51.0111 131.005 51.8764C134.041 52.7102 137.276 53.0752 140.419 53.0689C143.563 53.0626 146.753 52.6378 149.698 51.5082C150.976 51.0174 152.216 50.4604 153.408 49.806C153.015 59.3713 145.901 66.3503 136.458 66.3503L136.461 66.3534Z" fill="#F90608"/>
+<path d="M165.163 14.4833H157.432V22.2143H165.163V14.4833Z" fill="#F90608"/>
+<path d="M237.136 19.6656C237.369 19.8985 237.737 19.9174 237.989 19.7097L249.546 10.2733C249.836 10.0342 249.858 9.59683 249.593 9.32938L245.802 5.54099C245.553 5.28927 245.147 5.28927 244.899 5.54099L234.437 16.0692C234.188 16.3178 234.191 16.7205 234.437 16.9691L237.136 19.6656Z" fill="#F90608"/>
+<path d="M236.164 32.4152H238.074C238.074 32.4152 238.074 32.4152 238.077 32.4152H259.071V25.0241H228.436H169.339V72.9264H177.07V52.534H194.247V45.1428H177.07V32.4152H198.564V72.9264H206.295V52.534H223.471V45.1428H206.295V32.4152H227.798V72.0517C227.798 72.5331 228.188 72.9264 228.672 72.9264H259.071V65.5353H235.532V52.191H257.359V45.4386C257.359 45.0862 257.073 44.7999 256.724 44.7999H236.167C235.815 44.7999 235.532 44.5135 235.532 44.1643V33.0508C235.532 32.7016 235.812 32.4184 236.164 32.4152Z" fill="#F90608"/>
+</svg>
+  </div>
+</footer>
+
+<div id="loader"><div id="liquidWrap"><div id="liquidBody"></div>
+  <svg id="wave" viewBox="0 0 200 130" preserveAspectRatio="none"><path d="M0,65 C25,5 25,125 50,65 C75,5 75,125 100,65 C125,5 125,125 150,65 C175,5 175,125 200,65 L200,130 L0,130 Z" fill="#FFDD11"/></svg>
+</div></div>
+<div id="loadLogo"><svg viewBox="0 0 265 80" xmlns="http://www.w3.org/2000/svg">
+<path d="M259.071 37.7674C262.025 37.7674 264.423 35.373 264.423 32.4153V25.0241C264.423 22.0696 262.028 19.6719 259.071 19.6719H246.497C249.597 17.1421 252.951 14.4015 252.957 14.3984C254.25 13.3286 255.04 11.7553 255.125 10.0814C255.21 8.40745 254.581 6.76183 253.404 5.56616C253.394 5.55672 249.593 1.75889 249.593 1.75889C248.476 0.63874 246.935 0 245.355 0C243.776 0 242.212 0.648179 241.107 1.76833L230.658 12.2839C228.66 14.2788 228.38 17.3624 229.808 19.6719H170.522V14.4833C170.522 11.5288 168.127 9.13115 165.17 9.13115H157.439C154.484 9.13115 152.087 11.5256 152.087 14.4833V22.2143C152.087 22.5132 152.118 22.8058 152.165 23.0922C147.546 20.3547 142.15 18.8507 136.467 18.8507C130.02 18.8507 123.938 20.7449 118.907 24.2595C113.919 20.7826 107.353 18.8538 100.191 18.8538C94.6944 18.8538 89.6253 20.3138 85.6702 22.9569C81.2745 20.2603 75.8153 18.8538 69.6199 18.8538C63.9184 18.8538 58.5505 20.4585 54.5041 23.3722C53.8622 23.8347 53.2581 24.3256 52.6917 24.8448L45.2314 5.5756C44.4321 3.51464 42.4498 2.15535 40.241 2.15535H30.8078C28.363 2.15535 26.1258 3.6877 25.2511 5.95318L0.403163 69.4999C-0.307946 71.3375 -0.0688123 73.4016 1.04505 75.0283C2.15891 76.6551 3.99961 77.621 5.96618 77.621H12.8539C15.305 77.621 17.5359 76.0918 18.42 73.8075L28.5612 47.896H42.0062C42.0062 47.896 44.5265 54.0065 45.439 58.9056C47.7863 71.4854 57.1 79.0967 71.3221 79.0967C77.0047 79.0967 82.1807 77.6431 86.1736 75.0063C89.7009 77.2435 94.773 79.0967 101.89 79.0967C108.621 79.0967 114.527 77.0893 118.683 73.5432C123.746 77.1553 129.885 79.0967 136.461 79.0967C142.241 79.0967 147.722 77.5455 152.392 74.72C152.656 75.4625 153.084 76.1422 153.65 76.7117C154.654 77.7154 156.016 78.2786 157.436 78.2786H165.167C165.906 78.2786 166.611 78.1276 167.249 77.857C167.891 78.1276 168.596 78.2786 169.336 78.2786H177.067C180.021 78.2786 182.419 75.8842 182.419 72.9265V57.8862H193.208V72.9265C193.208 75.881 195.603 78.2786 198.56 78.2786H206.291C209.246 78.2786 211.643 75.8842 211.643 72.9265V57.8862H222.445V72.0517C222.445 75.4846 225.24 78.2786 228.672 78.2786H259.071C262.025 78.2786 264.423 75.8842 264.423 72.9265V65.5353C264.423 62.5808 262.028 60.1831 259.071 60.1831H240.884V57.5432H257.359C260.314 57.5432 262.711 55.1487 262.711 52.191V45.4386C262.711 42.1348 260.024 39.4477 256.723 39.4477H240.884V37.7674H259.071Z" fill="#FFDD11"/>
+<path d="M157.433 25.0241V35.4516C153.087 28.5923 145.451 24.2029 136.461 24.2029C129.476 24.2029 123.29 26.8491 118.838 31.2479C114.967 27.0536 108.325 24.206 100.182 24.206C94.5119 24.206 89.1314 26.1128 85.8528 29.8162C82.2909 26.418 76.7877 24.206 69.6105 24.206C60.665 24.206 52.4401 28.9604 52.0436 38.0255L40.2317 7.50755H30.7984C30.5436 7.50755 30.317 7.66487 30.2258 7.90086L5.3936 71.4319C5.23627 71.8346 5.53519 72.2688 5.96626 72.2688H12.8539C13.1088 72.2688 13.3385 72.1115 13.4298 71.8724L24.7509 42.9434C24.8421 42.7043 25.0718 42.547 25.3267 42.547H45.7034L50.5616 55.4099H58.774L55.5771 47.1535C58.582 49.7902 63.2452 51.1527 68.5848 52.3326C77.4799 54.3149 81.3784 55.0701 81.3784 59.5161C81.3784 63.9621 77.6844 66.495 71.253 66.495C63.6573 66.495 59.9634 63.6222 58.5254 58.0781H50.7252C52.0247 66.3597 57.9087 73.7477 71.3222 73.7477C76.8097 73.7477 82.6119 72.058 86.0604 68.0777C89.3706 71.4916 94.4805 73.7477 101.89 73.7477C108.275 73.7477 115.071 71.4602 118.114 65.9507C122.607 70.7963 129.089 73.7477 136.461 73.7477C145.451 73.7477 153.087 69.3583 157.433 62.4989V72.9296H165.163V25.0241H157.433ZM42.8999 35.2219H27.7086L35.3042 15.1032L42.8999 35.2219ZM136.461 31.594C143.61 31.594 149.475 35.653 152.039 41.817C150.611 42.7484 149.176 43.6608 147.59 44.3499C146.407 44.8376 145.532 45.1366 144.079 45.3474C141.48 45.684 138.84 45.6368 136.241 45.3253C134.532 45.0673 132.836 44.6866 131.222 44.0699C130.391 43.686 129.589 43.2392 128.815 42.7547C128.312 42.4369 127.824 42.097 127.343 41.7509C127.059 41.5244 126.786 41.2884 126.518 41.0493C126.081 40.6591 125.659 40.25 125.256 39.8221C125.055 39.6113 124.86 39.391 124.668 39.1708C124.583 39.0732 124.498 38.9726 124.416 38.875C124.385 38.8373 124.328 38.7649 124.275 38.6988C124.202 38.5981 124.127 38.4974 124.058 38.3967C123.85 38.101 123.652 37.7989 123.463 37.4937C126.55 33.828 131.166 31.594 136.464 31.594H136.461ZM148.456 43.9849C148.229 44.0793 148.018 44.1706 147.817 44.2555L148.456 43.9849ZM100.248 31.4587C106.368 31.4587 112.551 33.8123 114.316 37.4591C112.755 40.5395 111.815 44.0258 111.648 47.7765C108.8 46.5839 105.238 45.6652 101 44.7338C93.0614 43.0221 90.3239 41.9271 90.3239 38.5069C90.3239 34.3315 94.0683 31.4587 100.245 31.4587H100.248ZM101.821 66.4919C94.4931 66.4919 90.7235 63.7481 89.1849 58.5784C89.1818 58.5658 89.1723 58.5501 89.1692 58.5375C87.0233 50.0829 82.2595 47.3391 70.4318 44.7338C62.4931 43.0221 59.7557 41.9271 59.7557 38.5069C59.7557 34.3315 63.2452 31.4587 69.6797 31.4587C75.7619 31.4587 80.6768 33.7808 82.3507 37.393C82.5143 37.7454 82.593 38.1293 82.593 38.5163V38.7114C82.593 47.6758 89.8488 50.2748 99.153 52.3295C108.048 54.3149 111.95 55.0669 111.95 59.5129C111.95 63.9589 108.253 66.4919 101.821 66.4919ZM136.461 66.3534C126.745 66.3534 119.423 58.9623 119.423 48.9721C119.423 47.5908 119.568 46.2599 119.838 44.9918C120.666 45.8634 121.556 46.6752 122.494 47.4083C125.058 49.4064 127.852 51.0111 131.005 51.8764C134.041 52.7102 137.276 53.0752 140.419 53.0689C143.563 53.0626 146.753 52.6378 149.698 51.5082C150.976 51.0174 152.216 50.4604 153.408 49.806C153.015 59.3713 145.901 66.3503 136.458 66.3503L136.461 66.3534Z" fill="#F90608"/>
+<path d="M165.163 14.4833H157.432V22.2143H165.163V14.4833Z" fill="#F90608"/>
+<path d="M237.136 19.6656C237.369 19.8985 237.737 19.9174 237.989 19.7097L249.546 10.2733C249.836 10.0342 249.858 9.59683 249.593 9.32938L245.802 5.54099C245.553 5.28927 245.147 5.28927 244.899 5.54099L234.437 16.0692C234.188 16.3178 234.191 16.7205 234.437 16.9691L237.136 19.6656Z" fill="#F90608"/>
+<path d="M236.164 32.4152H238.074C238.074 32.4152 238.074 32.4152 238.077 32.4152H259.071V25.0241H228.436H169.339V72.9264H177.07V52.534H194.247V45.1428H177.07V32.4152H198.564V72.9264H206.295V52.534H223.471V45.1428H206.295V32.4152H227.798V72.0517C227.798 72.5331 228.188 72.9264 228.672 72.9264H259.071V65.5353H235.532V52.191H257.359V45.4386C257.359 45.0862 257.073 44.7999 256.724 44.7999H236.167C235.815 44.7999 235.532 44.5135 235.532 44.1643V33.0508C235.532 32.7016 235.812 32.4184 236.164 32.4152Z" fill="#F90608"/>
+</svg></div>
+<div id="msg"></div>
+
+<script src="menu.js" defer></script>
+<script src="chamboule-tout.js?v=2" defer></script>
+<script src="stickers.js" defer></script>
+<script>
+  function showErr(m){var e=document.getElementById('msg');if(e){e.innerHTML="⚠︎ "+String(m);e.classList.add('show');}}
+  window.addEventListener('error',e=>showErr((e.message||'')+(e.filename?' ('+e.filename+')':'')),true);
+  window.addEventListener('unhandledrejection',e=>showErr(e.reason&&e.reason.message?e.reason.message:e.reason));
+</script>
+
+<script type="importmap">
+{ "imports":{ "three":"https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/" }}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+const MODEL_URL='./bar_web_v2.glb';
+const RED=0xF90608, YELLOW=0xFFDD11;
+const EDGE_ANGLE=30, LINE_WIDTH=1.5, FRONT_YAW=Math.PI, CENTER_X=0;
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=id=>document.getElementById(id);
+
+/* chargement : liquide monte + logo centré -> monte en haut (min 2.2s), uniquement au premier chargement.
+   En arrivant depuis une autre page, la transition de menu.js (trans-cover) a déjà couvert puis
+   révélé l'écran : rejouer ce loader par-dessus créait une superposition des deux animations. */
+// Incitation au scroll sous le bar : visible une fois le chargement fini, s'efface au fur
+// et à mesure qu'on scrolle (et réapparaît si on remonte), pour guider sans s'incruster.
+const scrollHint=$('scrollHint');
+function syncScrollHint(){
+  if(!scrollHint) return;
+  const ready=document.body.classList.contains('header-on');
+  const p=Math.min(1,scrollY/140);
+  scrollHint.style.opacity=ready?String(1-p):'0';
+}
+addEventListener('scroll',syncScrollHint,{passive:true});
+
+let loaded=false;
+if(window.__soifArrivedViaNav){
+  $('loader').style.display='none'; $('loadLogo').style.display='none';
+  document.body.classList.add('loaded','header-on');
+  syncScrollHint();
+} else {
+  $('liquidWrap'); requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('liquidWrap').style.height='100%'; }));
+  let done=false, t0=performance.now(); const MIN_MS=2200;
+  (function check(){
+    if(done) return;
+    if(loaded && performance.now()-t0>=MIN_MS){
+      done=true; document.body.classList.add('loaded');
+      setTimeout(()=>{ $('loader').style.display='none'; $('loadLogo').style.display='none'; document.body.classList.add('header-on'); syncScrollHint(); },900);
+    } else requestAnimationFrame(check);
+  })();
+}
+
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setClearColor(0x000000,0); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+
+// On ne rend (et n'anime) le bar que pendant qu'il est réellement visible à l'écran.
+// Sinon la boucle tourne à 60fps en continu même quand on a scrollé bien plus bas, ce qui
+// pèse sur le GPU pour rien pendant que la section canettes tourne déjà sa propre scène.
+let heroVisible=true;
+new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting;},{threshold:0}).observe($('hero'));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,0.01,100); camera.position.set(0,0,6);
+const faceMat=new THREE.MeshBasicMaterial({color:RED,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const lineMat=new LineMaterial({color:YELLOW,linewidth:LINE_WIDTH,transparent:true,opacity:1});
+const pivot=new THREE.Group(), bar=new THREE.Group(); pivot.add(bar); scene.add(pivot); pivot.rotation.y=FRONT_YAW;
+let modelSize=new THREE.Vector3(2.5,1.6,0.9), hoverMeshes=[], canMeshes=[], SLIDE=0.12;
+
+new GLTFLoader().load(MODEL_URL,(gltf)=>{
+  const model=gltf.scene, meshes=[]; model.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  for(const o of meshes){
+    o.material=faceMat;
+    o.add(new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(o.geometry,EDGE_ANGLE)),lineMat));
+    if(o.name && /^Can\d+$/.test(o.name)){
+      hoverMeshes.push(o); canMeshes.push(o);
+      // Canette = surface courbe, donc EdgesGeometry n'y trouve aucune arête franche sur le
+      // pourtour (normal, une courbe lisse n'en a pas) : on trace nous-mêmes quelques traits
+      // verticaux, comme une illustration technique le ferait pour lire un cylindre au filaire.
+      o.geometry.computeBoundingBox();
+      const bb=o.geometry.boundingBox;
+      const cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
+      const r=((bb.max.x-bb.min.x)+(bb.max.z-bb.min.z))/4;
+      const N=8, pts=[];
+      for(let i=0;i<N;i++){
+        const a=(i/N)*Math.PI*2, x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r;
+        pts.push(x,bb.min.y,z, x,bb.max.y,z);
+      }
+      o.add(new LineSegments2(new LineSegmentsGeometry().setPositions(pts),lineMat));
+      continue;
+    }
+    let n=o; while(n){ if(n.name&&n.name.toLowerCase().includes('crate')){hoverMeshes.push(o);break;} n=n.parent; }
+  }
+  const b=new THREE.Box3().setFromObject(model), c=b.getCenter(new THREE.Vector3());
+  modelSize=b.getSize(new THREE.Vector3()); model.position.sub(c); model.position.x-=CENTER_X; bar.add(model); fit();
+  SLIDE=Math.max(modelSize.x,modelSize.y)*0.06; scene.updateMatrixWorld(true);
+  const out=new THREE.Vector3(0,0,1);
+  // Les canettes sont petites : le même décalage que les caisses les fait sortir de la pile
+  // de façon too much/pas nette au survol, on garde le geste mais en beaucoup plus discret.
+  const CAN_SLIDE_SCALE=0.1;
+  for(const m of hoverMeshes){
+    const isCan=canMeshes.includes(m);
+    const slide=isCan?SLIDE*CAN_SLIDE_SCALE:SLIDE;
+    const wp=new THREE.Vector3(); m.getWorldPosition(wp);
+    const l0=m.parent.worldToLocal(wp.clone()), l1=m.parent.worldToLocal(wp.clone().add(out.clone().multiplyScalar(slide)));
+    m.userData.rest=m.position.clone(); m.userData.off=l1.sub(l0); m.userData.t=0;
+  }
+  loaded=true;
+},undefined,(err)=>{ showErr("glTF: "+(err&&err.message?err.message:err)); loaded=true; });
+
+function fit(){
+  const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); lineMat.resolution.set(w,h); camera.aspect=w/h;
+  const fov=camera.fov*Math.PI/180;
+  const dH=(modelSize.y*1.18/2)/Math.tan(fov/2), dW=(modelSize.x*1.12/2)/(Math.tan(fov/2)*camera.aspect);
+  let dist=Math.max(dH,dW)*1.12;
+  // Mobile : cadrer le bar en entier le fait paraître minuscule dans un écran étroit et haut.
+  // On zoome davantage et on laisse déborder les côtés pour qu'il paraisse plus imposant.
+  if(w<760) dist*=0.68;
+  camera.position.z=dist; camera.updateProjectionMatrix();
+}
+addEventListener('resize',fit); fit();
+
+const AMP_YAW=REDUCE?0.10:0.30, AMP_PITCH=REDUCE?0.04:0.15;
+let tx=0,ty=0,curYaw=FRONT_YAW,curPitch=0; const ray=new THREE.Raycaster(); let hovered=null;
+function point(px,py){
+  const r=renderer.domElement.getBoundingClientRect();
+  tx=((px-r.left)/r.width)*2-1; ty=((py-r.top)/r.height)*2-1;
+  const ndc=new THREE.Vector2(((px-r.left)/r.width)*2-1,-((py-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=hoverMeshes.length?ray.intersectObjects(hoverMeshes,false):[]; hovered=hits.length?hits[0].object:null;
+  renderer.domElement.style.cursor=(hovered&&canMeshes.includes(hovered))?'pointer':'';
+}
+addEventListener('mousemove',e=>point(e.clientX,e.clientY));
+addEventListener('touchmove',e=>{if(e.touches[0])point(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+addEventListener('mouseleave',()=>{tx=0;ty=0;hovered=null;});
+
+// La pile de canettes ouvre le mini-jeu "Crève de Soif" en fenêtre pop-up (chamboule-tout.js,
+// chargé sur cette page, expose window.SoifGame.open()) plutôt que de naviguer vers une page dédiée.
+function tapCans(px,py){
+  const r=renderer.domElement.getBoundingClientRect();
+  const ndc=new THREE.Vector2(((px-r.left)/r.width)*2-1,-((py-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=canMeshes.length?ray.intersectObjects(canMeshes,false):[];
+  if(hits.length && window.SoifGame) window.SoifGame.open();
+}
+addEventListener('click',e=>{ if(e.target===renderer.domElement) tapCans(e.clientX,e.clientY); });
+addEventListener('touchend',e=>{ if(e.target===renderer.domElement && e.changedTouches[0]) tapCans(e.changedTouches[0].clientX,e.changedTouches[0].clientY); });
+
+let intro=REDUCE?1:0; const clock=new THREE.Clock();
+(function loop(){
+  requestAnimationFrame(loop);
+  if(!heroVisible) return;
+  if(intro<1){intro=Math.min(1,intro+0.02);lineMat.opacity=intro;}
+  const k=REDUCE?1:0.06;
+  curYaw+=((FRONT_YAW+tx*AMP_YAW)-curYaw)*k; curPitch+=((-ty*AMP_PITCH)-curPitch)*k;
+  pivot.rotation.y=curYaw; pivot.rotation.x=curPitch;
+  for(const m of hoverMeshes){ const tg=(m===hovered)?1:0; m.userData.t+=(tg-m.userData.t)*0.15; m.position.copy(m.userData.rest).addScaledVector(m.userData.off,m.userData.t); }
+  renderer.render(scene,camera);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $=id=>document.getElementById(id);
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// À incrémenter à chaque fois qu'un .glb/.svg est remplacé sur disque : les navigateurs
+// mettent ces fichiers en cache assez agressivement (le petit serveur de dev n'envoie pas
+// d'en-têtes anti-cache), donc sans ce paramètre, une simple actualisation peut continuer
+// à afficher une ancienne version du modèle après une mise à jour de l'asset.
+const ASSET_V='4';
+
+const FLAVORS=[
+  { key:'mure-cassis', bg:'yellow',
+    glb:'SOIF Canette 3D/Mûre Cassis web.glb', face:'SOIF Visages/Mure Cassis.svg',
+    title:'Mûre Cassis',
+    text:"Noire de caractère, jamais sucrée pour de faux. Le cassis qui mord, la mûre qui insiste. Zéro sucre ajouté, zéro colorant, zéro arôme artificiel, juste le fruit, brut de décoffrage." },
+  { key:'fraise-grenade', bg:'red',
+    glb:'SOIF Canette 3D/Fraise Grenade web.glb', face:'SOIF Visages/Fraise Grenade.svg',
+    title:'Fraise Grenade',
+    text:"Le duo qui ne fait pas semblant. Fraise franche devant, grenade qui pique derrière, comme il faut. Sans sucres ajoutés, sans colorants, sans artifice : la vraie tension du fruit." },
+  { key:'ananas-orange', bg:'yellow',
+    glb:'SOIF Canette 3D/Ananas Orange web.glb', face:'SOIF Visages/Ananas Orange.svg',
+    title:'Ananas Orange',
+    text:"Du soleil qui pétille. Ananas tranchant, orange qui réveille, le combo qui ne dort jamais. Zéro sucre ajouté, zéro couleur trafiquée, juste le fruit qui monte au front." },
+  { key:'litchi-framboise', bg:'red',
+    glb:'SOIF Canette 3D/Litchi Framboise web.glb', face:'SOIF Visages/Litchi Framboise.svg',
+    title:'Litchi Framboise',
+    text:"Douce mais pas dupe. Litchi qui susurre, framboise qui griffe au bon moment. Sans sucres ajoutés, sans arômes de synthèse, le fruit sans filtre, sans excuses." },
+];
+
+const canSection=$('canettes'), canStage=canSection.querySelector('.can-stage'), canCanvas=$('canCanvas');
+const canFace=$('canFace'), canTitle=$('canTitle'), canText=$('canText'), canLoading=$('canLoading'), canDots=$('canDots');
+
+canDots.innerHTML=FLAVORS.map(()=>'<span></span>').join('');
+const dotEls=[...canDots.children];
+
+// Pixel ratio plus mesuré que le bar : la scène canette est en PBR réaliste (bien plus
+// coûteuse à ombrer que le filaire du bar), pas besoin de pousser jusqu'à 2x partout.
+const renderer2=new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer2.setClearColor(0x000000,0); renderer2.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer2.outputColorSpace=THREE.SRGBColorSpace; renderer2.toneMapping=THREE.ACESFilmicToneMapping; renderer2.toneMappingExposure=1.0;
+canCanvas.appendChild(renderer2.domElement);
+const scene2=new THREE.Scene();
+const camera2=new THREE.PerspectiveCamera(30,1,0.01,100); camera2.position.set(0,0,6);
+
+// Environnement studio fait main : un dégradé de fond qui ne descend jamais en dessous d'un
+// gris clair (une salle type RoomEnvironment a des pans de mur non éclairés qui ressortent en
+// noir pur sur une matière très métallique, c'était le fond de la canette), plus deux
+// "softbox" lumineux pour donner des reflets nets et contrastés plutôt qu'un dégradé plat.
+function makeStudioEnv(){
+  const scene=new THREE.Scene();
+  const geo=new THREE.SphereGeometry(60,48,48);
+  const top=new THREE.Color(0xfff6e2), mid=new THREE.Color(0xe9eaec), bottom=new THREE.Color(0xc7cad0);
+  const pos=geo.attributes.position, colors=new Float32Array(pos.count*3);
+  const c=new THREE.Color();
+  for(let i=0;i<pos.count;i++){
+    const t=(pos.getY(i)+60)/120; // 0 en bas .. 1 en haut
+    c.copy(t>0.5 ? mid.clone().lerp(top,(t-0.5)*2) : bottom.clone().lerp(mid,t*2));
+    colors[i*3]=c.r; colors[i*3+1]=c.g; colors[i*3+2]=c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide})));
+
+  const softbox=(x,y,z,w,h,intensity)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:0xffffff, side:THREE.BackSide, toneMapped:false}));
+    m.material.color.multiplyScalar(intensity);
+    m.position.set(x,y,z); m.lookAt(0,0,0);
+    scene.add(m);
+  };
+  softbox(-22,18,-30, 26,34, 3.2);
+  softbox(24,10,-26, 20,28, 2.2);
+  softbox(0,-14,-30, 34,14, 1.4);
+
+  return scene;
+}
+const pmrem=new THREE.PMREMGenerator(renderer2);
+scene2.environment=pmrem.fromScene(makeStudioEnv(),0).texture;
+scene2.add(new THREE.HemisphereLight(0xffffff,0x6a6f78,1.0));
+const key=new THREE.DirectionalLight(0xffffff,0.5); key.position.set(3,4,5); scene2.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,0.3); fill.position.set(-2,-3,4); scene2.add(fill);
+
+const pivots=[]; let modelSize=new THREE.Vector3(1,1,1);
+const FRONT=0, TOTAL_YAW=Math.PI*4.4;
+
+let loadedCount=0;
+const loader=new GLTFLoader();
+FLAVORS.forEach((f,i)=>{
+  const pivot=new THREE.Group(); pivot.visible=(i===0); pivot.rotation.y=FRONT; scene2.add(pivot); pivots[i]=pivot;
+  loader.load(encodeURI(f.glb)+'?v='+ASSET_V,(gltf)=>{
+    const model=gltf.scene;
+    // Échelle d'abord (à partir de la taille brute), puis on mesure et recentre dans ces
+    // unités mises à l'échelle, sinon la correction de position ne correspond plus une fois
+    // le modèle réduit, et la canette se retrouve décalée hors-champ.
+    const rawSize=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    const target=1.7, scale=target/Math.max(rawSize.y,0.001);
+    model.scale.setScalar(scale);
+    model.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model), center=box.getCenter(new THREE.Vector3());
+    model.position.sub(center);
+    pivot.add(model);
+    if(i===0) modelSize=box.getSize(new THREE.Vector3());
+    loadedCount++;
+    if(loadedCount===FLAVORS.length){ canLoading.classList.add('hidden'); fit2(); }
+  },undefined,(err)=>{ showErr("glTF canette: "+(err&&err.message?err.message:err)); loadedCount++; });
+});
+
+function fit2(){
+  const w=canCanvas.clientWidth,h=canCanvas.clientHeight; if(!w||!h) return;
+  renderer2.setSize(w,h); camera2.aspect=w/h;
+  const fov=camera2.fov*Math.PI/180;
+  const isStacked=matchMedia('(max-width:760px)').matches;
+  const fitV=isStacked?2.5:1.85;
+  const dH=(modelSize.y*fitV/2)/Math.tan(fov/2);
+  camera2.position.z=dH;
+  const visH=modelSize.y*fitV;
+  if(isStacked){
+    // Empilé : texte au-dessus, canette plus petite poussée vers le bas du cadre.
+    camera2.position.x=0; camera2.position.y=visH*0.2;
+  } else {
+    // Centrée à l'écran.
+    camera2.position.x=0; camera2.position.y=0;
+  }
+  camera2.updateProjectionMatrix();
+}
+addEventListener('resize',fit2); fit2();
+
+async function loadFace(idx){
+  const f=FLAVORS[idx];
+  try{
+    const raw=await (await fetch(encodeURI(f.face)+'?v='+ASSET_V)).text();
+    canFace.innerHTML=raw.replace(/fill="#[0-9A-Fa-f]{3,6}"/g,'fill="currentColor"');
+  }catch(e){ /* pas bloquant si une face ne charge pas */ }
+}
+
+let activeIndex=-1;
+function applyFlavor(idx){
+  activeIndex=idx; const f=FLAVORS[idx];
+  canStage.classList.toggle('bg-red',f.bg==='red');
+  canTitle.textContent=f.title; canText.textContent=f.text;
+  loadFace(idx);
+  dotEls.forEach((d,i)=>d.classList.toggle('active',i===idx));
+  pivots.forEach((pv,i)=>{ pv.visible=(i===idx); });
+}
+
+function progress(){
+  const rect=canSection.getBoundingClientRect();
+  const scrollable=canSection.offsetHeight-innerHeight;
+  if(scrollable<=0) return 0;
+  return Math.min(1,Math.max(0,-rect.top/scrollable));
+}
+
+// Légère parallaxe à la souris, comme sur le bar : la canette active penche un peu vers le
+// pointeur, par-dessus la rotation pilotée par le scroll.
+let mtx=0, mty=0;
+addEventListener('mousemove',e=>{
+  const r=canCanvas.getBoundingClientRect();
+  mtx=((e.clientX-r.left)/r.width)*2-1; mty=((e.clientY-r.top)/r.height)*2-1;
+});
+addEventListener('mouseleave',()=>{mtx=0;mty=0;});
+const MOUSE_YAW=REDUCE?0:0.22, MOUSE_PITCH=REDUCE?0:0.1;
+let curMtx=0, curMty=0;
+
+// On ne fait tourner/rendre la scène que pendant que la section est proche de l'écran.
+// Sinon la boucle continue à 60fps même quand on est remonté tout en haut de la page.
+let canVisible=false;
+new IntersectionObserver(([e])=>{canVisible=e.isIntersecting;},{rootMargin:'20% 0px'}).observe(canSection);
+
+(function loop2(){
+  requestAnimationFrame(loop2);
+  if(!canVisible) return;
+  const p=progress();
+  const idx=Math.min(FLAVORS.length-1,Math.max(0,Math.floor(p*FLAVORS.length)));
+  if(idx!==activeIndex) applyFlavor(idx);
+  curMtx+=(mtx-curMtx)*0.08; curMty+=(mty-curMty)*0.08;
+  const yaw=FRONT+p*TOTAL_YAW+curMtx*MOUSE_YAW;
+  const active=pivots[idx];
+  if(active){ active.rotation.y=yaw; active.rotation.x=(REDUCE?0:Math.sin(p*Math.PI*2)*0.05)-curMty*MOUSE_PITCH; }
+  renderer2.render(scene2,camera2);
+})();
+applyFlavor(0);
+</script>
+</body>
+</html>

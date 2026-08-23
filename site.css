@@ -1,0 +1,217 @@
+/* ---- Police ---- */
+@font-face{ font-family:'Chaloops'; src:url('Chaloops-Bold.ttf') format('truetype'); font-weight:700; font-display:swap; }
+
+:root{ --red:#F90608; --yellow:#FFDD11; --cream:#F6F1E7; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+
+.bg-grid{ background-color:var(--red);
+  background-image:linear-gradient(rgba(255,221,17,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,221,17,.10) 1px,transparent 1px);
+  background-size:44px 44px; }
+.bg-grid-yellow{ background-color:var(--yellow);
+  background-image:linear-gradient(rgba(249,6,8,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(249,6,8,.10) 1px,transparent 1px);
+  background-size:44px 44px; }
+
+/* ---- Logo (haut centre), couleurs natives ---- */
+.brand{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;line-height:0}
+.brand a{display:block;line-height:0}
+.brand svg{height:40px;width:auto;display:block}
+
+/* ---- Burger carré ---- */
+.burger{position:fixed;top:14px;right:16px;z-index:60;width:52px;height:52px;padding:0;border:none;cursor:pointer;
+  background:var(--yellow);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .35s}
+.burger span{display:block;width:26px;height:3px;background:var(--red);border-radius:2px;transition:transform .35s,opacity .25s,background .35s}
+.burger .b1{margin-bottom:5px}.burger .b3{margin-top:5px}
+body.menu-open .burger{background:var(--red)}
+body.menu-open .burger span{background:var(--yellow)}
+body.menu-open .burger .b1{transform:translateY(8px) rotate(45deg)}
+body.menu-open .burger .b2{opacity:0}
+body.menu-open .burger .b3{transform:translateY(-8px) rotate(-45deg)}
+
+/* ---- Menu plein écran (glisse depuis le bas) ---- */
+.menu{position:fixed;inset:0;z-index:50;background:var(--yellow);transform:translateY(100%);
+  transition:transform .7s cubic-bezier(.6,0,.2,1)}
+body.menu-open .menu{transform:translateY(0)}
+.menu-wave{position:absolute;top:-78px;left:0;width:200%;height:88px;opacity:0;
+  animation:waveMove 2.6s linear infinite;pointer-events:none;transition:opacity .2s}
+body.menu-open .menu-wave{opacity:1}
+@keyframes waveMove{to{transform:translateX(-50%)}}
+
+.menu-inner{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s ease .25s}
+body.menu-open .menu-inner{opacity:1;pointer-events:auto}
+
+.menu-nav{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(18px,3.4vh,42px)}
+.menu-nav a{font-family:'Chaloops',sans-serif;font-weight:700;text-transform:uppercase;color:var(--red);
+  text-decoration:none;line-height:1.0;font-size:clamp(40px,8vw,96px);letter-spacing:.005em;
+  transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.menu-nav:hover a{opacity:.32}
+.menu-nav a:hover{opacity:1;transform:scale(1.07)}
+
+/* ---- Livret de stickers : bouton d'en-tête (à côté du burger) ---- */
+.livret-btn{position:fixed;top:14px;right:78px;z-index:60;width:52px;height:52px;padding:0;border:none;cursor:pointer;
+  background:var(--yellow);border-radius:13px;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
+.livret-btn svg{width:24px;height:24px}
+.livret-btn svg path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.livret-btn .livret-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;
+  border-radius:10px;background:var(--red);color:var(--cream);box-shadow:0 0 0 2px var(--yellow);
+  font-family:'Chaloops',sans-serif;font-size:11px;display:none;align-items:center;justify-content:center}
+.livret-btn.has-items .livret-count{display:flex}
+.livret-btn.bump{animation:livretBump .35s ease}
+@keyframes livretBump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (max-width:600px){
+  /* Le logo centré + 2 boutons à droite ne tiennent plus sur un petit écran :
+     le livret passe à gauche pour laisser le burger seul à droite. */
+  .livret-btn{right:auto;left:16px}
+}
+
+/* Sur fond jaune, un bouton jaune se fond dans la page : on inverse les couleurs
+   (fond rouge, icône jaune) dès que ce qui défile sous l'en-tête est clair. Détecté
+   au scroll dans stickers.js, qui pose la classe header-invert sur <body>. */
+body.header-invert .burger{background:var(--red)}
+body.header-invert .burger span{background:var(--yellow)}
+body.header-invert .livret-btn{background:var(--red)}
+body.header-invert .livret-btn svg path{stroke:var(--yellow)}
+
+/* ---- Livret de stickers : panneau plein écran (même mécanique que .menu) ---- */
+.livret-panel{position:fixed;inset:0;z-index:58;background:var(--cream);color:var(--red);
+  transform:translateY(100%);transition:transform .7s cubic-bezier(.6,0,.2,1);overflow-y:auto}
+body.livret-open .livret-panel{transform:translateY(0)}
+.livret-inner{max-width:760px;margin:0 auto;padding:110px 6% 80px;text-align:center}
+.livret-eyebrow{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.26em;opacity:.6;margin-bottom:10px}
+.livret-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(32px,5vw,54px);line-height:1;margin-bottom:10px}
+.livret-count-text{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;opacity:.75;margin-bottom:40px}
+.livret-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px;margin-bottom:36px}
+.livret-slot{aspect-ratio:1;border:2px dashed var(--red);border-radius:18px;display:flex;align-items:center;
+  justify-content:center;padding:12px;opacity:.3}
+.livret-slot.filled{border-style:solid;opacity:1;background:var(--yellow)}
+.livret-slot img{width:100%;height:auto;display:block}
+.livret-hint{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;opacity:.6;max-width:420px;margin:0 auto}
+
+.livret-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.livret-btn2{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.02em;
+  border-radius:30px;padding:13px 26px;cursor:pointer;border:2px solid var(--red);background:transparent;
+  color:var(--red);transition:background .2s ease,color .2s ease}
+.livret-reset:hover{background:var(--red);color:var(--cream)}
+.livret-actions .livret-close{background:var(--red);color:var(--cream)}
+.livret-actions .livret-close:hover{opacity:.85}
+
+/* ---- Stickers ramassables, semés sur les pages ---- */
+.soif-sticker{position:absolute;z-index:30;width:112px;height:auto;padding:0;border:none;background:none;
+  cursor:pointer;transform:rotate(var(--rot,0deg));filter:drop-shadow(0 2px 3px rgba(0,0,0,.13));
+  animation:soifStickerIdle 4.5s ease-in-out infinite}
+.soif-sticker img{width:100%;height:auto;display:block;pointer-events:none}
+.soif-sticker:hover{transform:rotate(var(--rot,0deg)) scale(1.1)}
+.soif-sticker.peeling{animation:none;transition:transform .22s ease;
+  transform:rotate(var(--rot,0deg)) scale(1.12) translateY(-8px) skewX(-5deg)}
+.soif-sticker.flying{animation:none;transition:transform .6s cubic-bezier(.3,.6,.3,1),opacity .55s ease .15s;
+  transform:translate(var(--fly-x),var(--fly-y)) scale(.12) rotate(300deg);opacity:0;pointer-events:none}
+@keyframes soifStickerIdle{0%,100%{transform:rotate(var(--rot,0deg))}50%{transform:rotate(calc(var(--rot,0deg) + 4deg))}}
+@media (prefers-reduced-motion:reduce){.soif-sticker{animation:none}}
+@media (max-width:760px){.soif-sticker{width:78px}}
+
+/* ---- Bouton J'ai soif ---- */
+.cta-soif{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:40;
+  font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(18px,2.4vw,24px);letter-spacing:.02em;
+  background:var(--yellow);color:var(--red);border:none;border-radius:40px;padding:14px 36px;cursor:pointer;
+  text-decoration:none;transition:transform .15s ease}
+.cta-soif:hover{transform:translateX(-50%) translateY(-3px)}
+.cta-soif:active{transform:translateX(-50%) translateY(2px)}
+
+/* ---- Incitation au scroll (bar 3D) ---- */
+.scroll-hint{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:40;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  font-family:'Chaloops',sans-serif;text-transform:uppercase;color:var(--yellow);
+  font-size:clamp(13px,1.7vw,16px);letter-spacing:.03em;
+  opacity:0;transition:opacity .5s ease;pointer-events:none}
+.scroll-arrow{font-size:20px;line-height:1;animation:scrollHintBounce 1.6s ease-in-out infinite}
+@keyframes scrollHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.scroll-arrow{animation:none}}
+
+/* ---- Transition de page : même mécanisme que le menu (une classe, un aller-retour) ---- */
+.page-trans{position:fixed;inset:0;background:var(--yellow);z-index:300;transform:translateY(100%);
+  pointer-events:none;transition:transform .7s cubic-bezier(.6,0,.2,1)}
+body.trans-cover .page-trans{transform:translateY(0)}
+.pt-wave{position:absolute;top:-44px;left:0;width:200%;height:52px;opacity:0;animation:waveMove 2s linear infinite;pointer-events:none}
+body.trans-cover .pt-wave{opacity:1}
+
+/* ---- Section canettes : scroll match-cut (fond qui switch jaune/rouge à chaque parfum) ---- */
+#canettes{position:relative;height:400vh}
+.can-stage{position:sticky;top:0;height:100vh;overflow:hidden;background-color:var(--yellow);
+  transition:background-color .5s ease}
+.can-stage.bg-red{background-color:var(--red)}
+
+/* Visage en grand filigrane derrière la canette : peut légèrement sortir du cadre */
+.can-face{position:absolute;right:-10%;top:50%;transform:translateY(-46%);z-index:1;
+  width:min(56vw,680px);color:var(--red);opacity:.14;transition:color .5s ease,opacity .5s ease;pointer-events:none}
+.can-stage.bg-red .can-face{color:var(--yellow)}
+.can-face svg{width:100%;height:auto;display:block}
+
+#canCanvas{position:absolute;inset:0;z-index:2}
+#canCanvas canvas{display:block}
+
+.can-copy{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:min(32vw,400px);z-index:3;
+  color:var(--red);transition:color .5s ease}
+.can-stage.bg-red .can-copy{color:var(--yellow)}
+.can-kicker{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:13px;letter-spacing:.28em;opacity:.65;margin-bottom:30px}
+.can-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(30px,4.2vw,64px);line-height:.95;margin-bottom:20px}
+.can-text{font-family:ui-sans-serif,system-ui,sans-serif;font-size:clamp(14px,1.6vw,18px);line-height:1.6;margin-bottom:30px;opacity:.9}
+
+/* Bouton badge : forme SVG dentelée en fond, texte par-dessus, couleurs inversées selon le fond */
+.can-cta{position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:190px;aspect-ratio:126/101;text-decoration:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.can-cta .badge-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.can-cta .badge-outer,.can-cta .badge-inner{fill:var(--red);transition:fill .5s ease}
+.can-cta .badge-gap{fill:var(--yellow);transition:fill .5s ease}
+.can-stage.bg-red .can-cta .badge-outer,.can-stage.bg-red .can-cta .badge-inner{fill:var(--yellow)}
+.can-stage.bg-red .can-cta .badge-gap{fill:var(--red)}
+.can-cta span{position:relative;z-index:1;font-family:'Chaloops',sans-serif;text-transform:uppercase;
+  font-size:24px;line-height:1.15;text-align:center;padding:0 14px;color:var(--yellow);transition:color .5s ease}
+.can-stage.bg-red .can-cta span{color:var(--red)}
+.can-cta:hover{transform:scale(1.08) rotate(-6deg)}
+
+.can-dots{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;display:flex;gap:10px;color:var(--red);transition:color .5s ease}
+.can-stage.bg-red .can-dots{color:var(--yellow)}
+.can-dots span{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;transition:opacity .3s}
+.can-dots span.active{opacity:1}
+
+.can-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;color:var(--red);
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+  transition:opacity .4s ease,color .5s ease}
+.can-stage.bg-red .can-loading{color:var(--yellow)}
+.can-loading.hidden{opacity:0;pointer-events:none}
+
+@media (max-width:760px){
+  #canettes{height:440vh}
+  .can-copy{left:0;right:0;top:11%;transform:none;width:auto;padding:0 24px;text-align:center}
+  .can-title{font-size:clamp(30px,9vw,44px)}
+  .can-text{font-size:15px;max-width:340px;margin-left:auto;margin-right:auto}
+  .can-cta{width:120px;margin:0 auto 34px}
+  .can-cta span{font-size:15px;padding:0 10px;letter-spacing:0}
+  .can-face{width:88vw;left:50%;right:auto;top:auto;bottom:3%;transform:translateX(-50%);opacity:.16}
+}
+
+/* ---- Footer ---- */
+.site-footer{position:relative;background:var(--red);color:var(--yellow);overflow:hidden;padding:90px 6% 0;
+  border-top:3px dashed var(--yellow)}
+.footer-top{display:flex;flex-wrap:wrap;gap:60px;justify-content:space-between;padding-bottom:56px;
+  border-bottom:1px solid rgba(255,221,17,.2)}
+.footer-col{display:flex;flex-direction:column;gap:12px}
+.footer-col h3{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.25em;opacity:.55;margin-bottom:4px}
+.footer-col a,.footer-col span{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;color:var(--yellow);text-decoration:none;opacity:.9}
+.footer-col a:hover{opacity:1;text-decoration:underline}
+.footer-meta{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;opacity:.6;line-height:1.7;max-width:260px}
+.footer-logo{width:112%;margin:0 -6% -2.5%;line-height:0;pointer-events:none}
+.footer-logo svg{width:100%;height:auto;display:block}
+
+@media (max-width:760px){
+  .site-footer{padding:64px 7% 0}
+  .footer-top{flex-direction:column;gap:36px;padding-bottom:40px}
+  .footer-logo{width:180%;margin:0 -40% -2.5%}
+}
+
+/* ---- Placeholder pages ---- */
+.page-ph{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.page-ph h1{font-family:'Chaloops',sans-serif;text-transform:uppercase;color:var(--yellow);font-size:clamp(48px,12vw,140px);line-height:.95}
+.page-ph p{font-family:'Chaloops',sans-serif;text-transform:uppercase;color:var(--yellow);opacity:.7;margin-top:14px;letter-spacing:.25em;font-size:13px}

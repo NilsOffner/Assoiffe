@@ -1,0 +1,115 @@
+/* ==== Page Réservation ==== */
+.resa-body{overflow-x:hidden}
+
+/* grain "brut" réutilisable */
+.grain{position:relative}
+.grain::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.05;mix-blend-mode:multiply}
+
+/* ---- Hero ---- */
+.resa-hero{position:relative;height:100vh;display:flex;align-items:center;
+  justify-content:center;text-align:center;padding:0 6%;color:var(--yellow)}
+.resa-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(52px,10vw,128px);
+  line-height:.92}
+.resa-hero-arrow{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);
+  font-size:24px;animation:scrollHintBounce 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.resa-hero-arrow{animation:none}}
+
+/* ---- Titres de section partagés ---- */
+.resa-eyebrow{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.25em;
+  opacity:.6;margin-bottom:10px}
+.resa-h2{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(28px,3.6vw,46px);
+  line-height:1;margin-bottom:48px}
+
+/* ---- Carte ---- */
+.resa-map-section{position:relative;background:var(--yellow);color:var(--red);padding:100px 6% 110px;overflow:hidden}
+.map-layout{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;align-items:center;max-width:1180px;margin:0 auto}
+.map-wrap{position:relative}
+.map-svg{width:100%;height:auto;display:block}
+.map-land-fill{fill:var(--red)}
+.map-land-border{fill:var(--yellow)}
+
+.map-pin{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .25s cubic-bezier(.34,1.56,.64,1);outline:none}
+.map-pin .pin-main{fill:var(--red);transition:fill .3s ease}
+.map-pin .pin-ring{fill:none;stroke:var(--yellow);stroke-width:1.0988;stroke-miterlimit:10;transition:stroke .3s ease}
+.map-pin:focus-visible .pin-ring{stroke-width:1.6}
+.map-pin .pin-pulse{fill:var(--red);opacity:.5;transform-box:fill-box;transform-origin:center;
+  animation:pinPulse 2.2s ease-out infinite}
+.map-pin:nth-of-type(2) .pin-pulse{animation-delay:.5s}
+.map-pin:nth-of-type(3) .pin-pulse{animation-delay:1s}
+.map-pin:hover,.map-pin:focus-visible{transform:scale(1.25)}
+.map-pin.active{transform:scale(1.4)}
+.map-pin.active .pin-main{fill:var(--yellow)}
+.map-pin.active .pin-ring{stroke:var(--red)}
+.map-pin.active .pin-pulse{fill:var(--yellow)}
+@keyframes pinPulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(4.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.map-pin .pin-pulse{animation:none;opacity:0}}
+
+.city-list{display:flex;flex-direction:column;gap:14px}
+.city-card{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;
+  background:transparent;border:2px solid var(--red);border-radius:16px;padding:16px 20px;cursor:pointer;
+  font-family:inherit;color:var(--red);transition:background .25s ease,color .25s ease,transform .15s ease}
+.city-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.city-name{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:22px}
+.city-tag{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+.city-dates{font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;opacity:.85}
+.city-address{display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;opacity:.65;margin-top:2px}
+.city-card:hover{transform:translateX(4px)}
+.city-card.active{background:var(--red);color:var(--yellow)}
+.city-card.active .city-tag{opacity:.75}
+
+/* ---- Formulaire ---- */
+.resa-form-section{position:relative;background:var(--red);color:var(--yellow);padding:100px 6% 120px;
+  text-align:center;overflow:hidden}
+.city-detail{max-width:520px;margin:0 auto 56px;border:2px dashed var(--yellow);border-radius:18px;padding:26px 30px}
+.cd-city{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+.cd-address{font-family:ui-sans-serif,system-ui,sans-serif;font-size:15px;opacity:.85;margin-bottom:4px}
+.cd-hours{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin-bottom:8px}
+.cd-phone a{font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;color:inherit;text-decoration:none;opacity:.9;border-bottom:1px solid currentColor}
+.cd-phone a:hover{opacity:1}
+
+.resa-form{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px;max-width:640px;margin:0 auto;text-align:left}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.1em;opacity:.75}
+.field input,.field select{font-family:ui-sans-serif,system-ui,sans-serif;font-size:16px;color:var(--red);
+  background:var(--cream);border:2px solid var(--red);border-radius:10px;padding:12px 14px;
+  appearance:none;transition:box-shadow .2s ease}
+.field input:focus,.field select:focus{outline:none;box-shadow:0 0 0 3px rgba(249,6,8,.25)}
+.field-people{grid-column:1 / -1}
+.stepper{display:flex;align-items:center;gap:18px}
+.stepper-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--red);background:var(--cream);
+  color:var(--red);font-family:'Chaloops',sans-serif;font-size:22px;line-height:1;cursor:pointer;
+  transition:transform .15s ease,background .2s ease,color .2s ease}
+.stepper-btn:hover{background:var(--red);color:var(--cream)}
+.stepper-btn:active{transform:scale(.9)}
+.stepper-value{font-family:'Chaloops',sans-serif;font-size:26px;min-width:36px;text-align:center}
+
+.resa-submit{grid-column:1 / -1;justify-self:center;margin-top:10px;font-family:'Chaloops',sans-serif;
+  text-transform:uppercase;font-size:18px;letter-spacing:.03em;background:var(--yellow);color:var(--red);
+  border:none;border-radius:40px;padding:16px 48px;cursor:pointer;
+  transition:transform .15s ease}
+.resa-submit:hover{transform:translateY(-3px)}
+.resa-submit:active{transform:translateY(2px)}
+
+.resa-form.hidden,.resa-confirm{display:none}
+.resa-confirm.show{display:block;max-width:520px;margin:0 auto}
+.confirm-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(36px,5vw,56px);margin-bottom:18px}
+.confirm-box{border:2px dashed var(--yellow);border-radius:18px;padding:26px 30px}
+.confirm-text{font-family:ui-sans-serif,system-ui,sans-serif;font-size:17px;line-height:1.6;margin-bottom:14px}
+.confirm-sub{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:.05em;opacity:.75}
+
+#msg{position:fixed;inset:0;display:none;place-items:center;z-index:215;text-align:center;padding:24px;font-size:12px;line-height:1.7;color:var(--red);background:var(--cream)}
+#msg.show{display:grid}
+
+@media (max-width:900px){
+  .map-layout{grid-template-columns:1fr;gap:40px}
+}
+
+@media (max-width:640px){
+  .resa-hero{padding:120px 7% 64px;min-height:70vh}
+  .resa-map-section,.resa-form-section{padding:72px 6% 90px}
+  .resa-h2{margin-bottom:36px}
+  .resa-form{grid-template-columns:1fr}
+  .city-detail{padding:22px 20px}
+}

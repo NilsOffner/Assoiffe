@@ -1,0 +1,78 @@
+/* ==== Mini-jeu "Crève de Soif" : fenêtre pop-up ==== */
+.game-modal{position:fixed;inset:0;z-index:100;display:none}
+.game-modal.open{display:block}
+.game-modal-backdrop{position:absolute;inset:0;background:rgba(20,4,4,.72)}
+
+.game-modal-panel{position:relative;z-index:1;max-width:560px;width:92%;max-height:88vh;margin:6vh auto 0;
+  background:var(--yellow);border-radius:26px;border:3px solid var(--red);overflow:hidden;
+  display:flex;flex-direction:column}
+.game-modal-close{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border:none;border-radius:12px;
+  background:var(--red);color:var(--yellow);font-size:20px;line-height:1;cursor:pointer}
+.game-modal-scroll{overflow-y:auto;padding:30px 6% 34px}
+
+/* ---- Titre ---- */
+.game-hero-mini{position:relative;display:flex;flex-direction:column;align-items:center;
+  text-align:center;color:var(--red);padding-bottom:6px}
+.game-badge{width:220px;height:auto;display:block}
+.game-sub{margin-top:14px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;opacity:.85;max-width:360px}
+
+/* ---- HUD ---- */
+.game-hud{display:flex;align-items:center;gap:20px;justify-content:center;margin:20px 0 16px;color:var(--red)}
+.hud-item{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.hud-label{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:10px;letter-spacing:.12em;opacity:.65}
+.hud-value{font-family:'Chaloops',sans-serif;font-size:28px;line-height:1}
+.video-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--red);background:transparent;
+  color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s ease,color .2s ease}
+.video-btn svg{width:16px;height:16px;fill:currentColor}
+.video-btn:hover{background:var(--red);color:var(--yellow)}
+
+/* ---- Zone de jeu ---- */
+.game-zone{position:relative;max-width:440px;height:min(46vh,380px);margin:0 auto;
+  background:var(--cream);border:3px solid var(--red);border-radius:20px;overflow:hidden;cursor:crosshair}
+.pyramid{position:absolute;left:0;right:0;bottom:14%;display:flex;flex-direction:column-reverse;
+  align-items:center;gap:5px;pointer-events:none}
+.pyr-row{display:flex;gap:5px}
+.can{width:38px;aspect-ratio:11/17;background:var(--red);border:2px solid var(--yellow);
+  border-radius:14% 14% 20% 20%;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s ease}
+.can.knocked{opacity:0;transform:translateY(60px) rotate(220deg) scale(.7)}
+.ball{position:absolute;left:50%;bottom:6%;width:28px;height:28px;border-radius:50%;
+  background:var(--red);border:3px solid var(--yellow);transform:translate(-50%,0);pointer-events:none}
+.game-hint{max-width:440px;margin:14px auto 0;text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;
+  font-size:13px;color:var(--red);opacity:.65}
+
+/* ---- Résultat (recouvre la zone de jeu) ---- */
+.game-result{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:20px;border-radius:17px;color:var(--yellow)}
+.game-result.show{display:flex}
+.result-face{width:88px;height:auto;margin-bottom:14px}
+.result-title{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:clamp(26px,5vw,36px);margin-bottom:8px}
+.result-text{font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;opacity:.9;margin-bottom:20px}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.result-btn{font-family:'Chaloops',sans-serif;text-transform:uppercase;font-size:12px;letter-spacing:.02em;
+  border-radius:30px;padding:11px 22px;cursor:pointer;border:2px solid var(--yellow);background:var(--yellow);
+  color:var(--red);text-decoration:none;transition:transform .15s ease}
+.result-btn:hover{transform:translateY(-2px)}
+.result-btn-alt{background:transparent;color:var(--yellow)}
+.game-result.win{color:var(--red)}
+.game-result.win .result-btn{background:var(--red);color:var(--yellow);border-color:var(--red)}
+.game-result.win .result-btn-alt{background:transparent;color:var(--red)}
+
+/* ---- Modale vidéo (motion design de référence), par-dessus la fenêtre du jeu ---- */
+.video-modal{position:fixed;inset:0;z-index:110;background:rgba(20,4,4,.88);display:none;
+  align-items:center;justify-content:center;padding:24px}
+.video-modal.show{display:flex}
+.video-modal video{max-width:100%;max-height:85vh;border-radius:14px;display:block}
+.video-modal-close{position:absolute;top:20px;right:20px;width:44px;height:44px;border:none;border-radius:12px;
+  background:var(--yellow);color:var(--red);font-size:22px;line-height:1;cursor:pointer}
+.video-ad-btn{position:absolute;top:20px;left:20px;height:40px;padding:0 16px;border:2px solid var(--yellow);
+  border-radius:20px;background:transparent;color:var(--yellow);font-family:'Chaloops',sans-serif;
+  text-transform:uppercase;font-size:13px;letter-spacing:.04em;cursor:pointer;transition:background .2s ease,color .2s ease}
+.video-ad-btn:hover{background:var(--yellow);color:var(--red)}
+.video-ad-btn.active{background:var(--yellow);color:var(--red)}
+
+@media (max-width:640px){
+  .game-modal-panel{max-height:92vh;margin-top:4vh}
+  .game-zone{height:44vh}
+  .can{width:30px}
+}
