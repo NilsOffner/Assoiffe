@@ -189,7 +189,7 @@ body.trans-cover .pt-wave{opacity:1}
   .can-title{font-size:clamp(30px,9vw,44px);margin-bottom:14px}
   .can-text{font-size:15px;max-width:340px;margin-bottom:8px;margin-left:auto;margin-right:auto}
   .can-cta{width:92px;margin:0 auto 24px}
-  .can-cta span{font-size:15px;padding:0 10px;letter-spacing:0}
+  .can-cta span{font-size:12px;padding:0 16px;letter-spacing:0}
   .can-face{width:88vw;left:50%;right:auto;top:auto;bottom:3%;transform:translateX(-50%);opacity:.16}
 }
 
