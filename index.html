@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Assoiffé, le bar</title>
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=13">
 <link rel="stylesheet" href="chamboule-tout.css?v=2">
 <style>
   body{background-color:var(--red);color:var(--yellow);font-family:ui-monospace,"SF Mono",Menlo,monospace}
@@ -26,6 +26,10 @@
   #loadLogo svg{height:40px;width:auto;display:block}
   body.loaded #loader{opacity:0}
   body.loaded #loadLogo{top:16px;transform:translate(-50%,0) scale(1)}
+  @media (max-width:760px){
+    #loadLogo{transform:translate(-50%,-50%) scale(1.5)}
+    body.loaded #loadLogo{top:16px;transform:translate(-50%,0) scale(1)}
+  }
   #msg{position:fixed;inset:0;display:none;place-items:center;z-index:215;text-align:center;padding:24px;font-size:12px;line-height:1.7;color:var(--red)}
   #msg.show{display:grid}
 
@@ -273,11 +277,7 @@ function fit(){
   const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); lineMat.resolution.set(w,h); camera.aspect=w/h;
   const fov=camera.fov*Math.PI/180;
   const dH=(modelSize.y*1.18/2)/Math.tan(fov/2), dW=(modelSize.x*1.12/2)/(Math.tan(fov/2)*camera.aspect);
-  let dist=Math.max(dH,dW)*1.12;
-  // Mobile : cadrer le bar en entier le fait paraître minuscule dans un écran étroit et haut.
-  // On zoome davantage et on laisse déborder les côtés pour qu'il paraisse plus imposant.
-  if(w<760) dist*=0.68;
-  camera.position.z=dist; camera.updateProjectionMatrix();
+  camera.position.z=Math.max(dH,dW)*1.12; camera.updateProjectionMatrix();
 }
 addEventListener('resize',fit); fit();
 
